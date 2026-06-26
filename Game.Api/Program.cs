@@ -2,6 +2,8 @@ using Game.Api.Dtos;
 using Game.Api.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddValidation();
 var app = builder.Build();
 
 
