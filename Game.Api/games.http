@@ -1,4 +1,4 @@
-GET http://localhost:5215/games/18
+GET http://localhost:5215/games/1
 
 ###
 POST http://localhost:5215/games/

@@ -26,3 +26,4 @@ C:\Users\Pranav\Desktop\dotnet\Game.Api\obj\Debug\net10.0\refint\Game.Api.dll
 C:\Users\Pranav\Desktop\dotnet\Game.Api\obj\Debug\net10.0\Game.Api.pdb
 C:\Users\Pranav\Desktop\dotnet\Game.Api\obj\Debug\net10.0\Game.Api.genruntimeconfig.cache
 C:\Users\Pranav\Desktop\dotnet\Game.Api\obj\Debug\net10.0\ref\Game.Api.dll
+C:\Users\Pranav\Desktop\dotnet\Game.Api\obj\Debug\net10.0\Game.Api.sourcelink.json
