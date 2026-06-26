@@ -4,8 +4,8 @@ namespace Game.Api.Dtos;
 
 public record class CreateGameDto(
 
-[Required] string Name,
+[Required][StringLength(50)] string Name,
 string Genre,
-decimal Price,
+[Range(1,100)]decimal Price,
 DateOnly ReleaseDate
 );
