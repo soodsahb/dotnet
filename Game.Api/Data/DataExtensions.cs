@@ -15,7 +15,7 @@ public static class DataExtensions
 
     public static void AddGameStoreDb(this WebApplicationBuilder builder)
     {
-        var connectionString="Data Source=GameStore.db";
+        var connectionString=builder.Configuration.GetConnectionString("GameStoreDb");
 builder.Services.AddSqlite<GameStoreContext>(connectionString, optionsAction: options => options.UseSeeding((context, _) =>
 {
     if(!context.Set<Genre>().Any())
