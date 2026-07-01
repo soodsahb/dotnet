@@ -1,5 +1,7 @@
 using System;
+using Game.Api.Data;
 using Game.Api.Dtos;
+using Game.Api.Models;
 
 namespace Game.Api.Endpoints;
 
@@ -51,20 +53,29 @@ group.MapGet("/{id}",(int id)=>{
 
 //post games
 
-group.MapPost("/",(CreateGameDto newGame) =>
+group.MapPost("/",(CreateGameDto newGame,GameStoreContext dbContext) =>
 {
-   GameDto game= new(
-       games.Count+1,
-       newGame.Name,
-       newGame.Genre,
-       newGame.Price,
-       newGame.ReleaseDate
+   Gamee game= new()
+   {
+       Name=newGame.Name,
+       GenreId=newGame.GenreId,
+       Price=newGame.Price,
+       RelaseDate=newGame.ReleaseDate
+   };
 
-   ); 
+   dbContext.Games.Add(game);
+   dbContext.SaveChanges();
 
-   games.Add(game);
+   GameDetailsDto gameDetails= new(
+    game.Id,
+    game.Name,
+    game.GenreId,
+    game.Price,
+    game.RelaseDate
+   );
+   
 
-   return Results.CreatedAtRoute(EndpointName,new {id=game.Id},game);
+   return Results.CreatedAtRoute(EndpointName,new {id=gameDetails.Id},gameDetails);
 });
 
 //put route 

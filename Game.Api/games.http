@@ -6,7 +6,7 @@ Content-Type: application/json
 
 {
     "Name":"Super Mario Bros2",
-    "Genre":"Platformer",
+    "GenreId":1,
     "price":59.99,
     "releaseDate":"2023-10-20"
 }
