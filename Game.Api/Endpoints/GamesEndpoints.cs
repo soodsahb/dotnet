@@ -2,13 +2,14 @@ using System;
 using Game.Api.Data;
 using Game.Api.Dtos;
 using Game.Api.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace Game.Api.Endpoints;
 
 public static class GamesEndPoints
 {
     const string EndpointName = "GetGame";
-    
+
     private static readonly List<GameDto> games = [
     new (
 
@@ -29,85 +30,99 @@ public static class GamesEndPoints
 
 ];
 
-public static void MapGamesEndpoints(this WebApplication app)
+    public static void MapGamesEndpoints(this WebApplication app)
     {
-       var group=app.MapGroup("/games");
-
-       
-
-//get /games
-
-group.MapGet("/",()=>games);
+        var group = app.MapGroup("/games");
 
 
 
-//get /games/1
+        //get /games
 
-group.MapGet("/{id}",(int id)=>{
-    var game=games.Find(game=>game.Id==id);
+        group.MapGet("/", async (GameStoreContext dbContext) => await dbContext.Games.Include(g => g.Genre).Select(game => new GameDto(
+            game.Id,
+            game.Name,
+             game.Genre!.Name,
+            game.Price,
+            game.RelaseDate
+        )).ToListAsync()
+        );
 
-    return game is null? Results.NotFound():Results.Ok(game);
-    }
-    )
- .WithName(EndpointName);
 
-//post games
 
-group.MapPost("/",(CreateGameDto newGame,GameStoreContext dbContext) =>
-{
-   Gamee game= new()
-   {
-       Name=newGame.Name,
-       GenreId=newGame.GenreId,
-       Price=newGame.Price,
-       RelaseDate=newGame.ReleaseDate
-   };
+        //get /games/1
 
-   dbContext.Games.Add(game);
-   dbContext.SaveChanges();
+        group.MapGet("/{id}", async (int id, GameStoreContext dbContext) =>
+        {
+            var game = await dbContext.Games.FindAsync(id);
 
-   GameDetailsDto gameDetails= new(
-    game.Id,
-    game.Name,
-    game.GenreId,
-    game.Price,
-    game.RelaseDate
-   );
-   
+            return game is null ? Results.NotFound() : Results.Ok(
+        new GameDetailsDto(
+                game.Id,
+                game.Name,
+                game.GenreId,
+                game.Price,
+                game.RelaseDate
+            ));
+        }
+            )
+         .WithName(EndpointName);
 
-   return Results.CreatedAtRoute(EndpointName,new {id=gameDetails.Id},gameDetails);
-});
+        //post games
 
-//put route 
+        group.MapPost("/", async (CreateGameDto newGame, GameStoreContext dbContext) =>
+        {
+            Gamee game = new()
+            {
+                Name = newGame.Name,
+                GenreId = newGame.GenreId,
+                Price = newGame.Price,
+                RelaseDate = newGame.ReleaseDate
+            };
 
-group.MapPut("/{id}", (int id,UpdateGameDto updateGame) =>
-{
-    var index=games.FindIndex(game=>game.Id==id);
+            dbContext.Games.Add(game);
+            await dbContext.SaveChangesAsync();
 
-    if (index == -1)
-    {
-        return Results.NotFound();
-    }
-
-    games[index]= new GameDto(
-        id,
-        updateGame.Name,
-        updateGame.Genre,
-        updateGame.Price,
-        updateGame.ReleaseDate
+            GameDetailsDto gameDetails = new(
+     game.Id,
+     game.Name,
+     game.GenreId,
+     game.Price,
+     game.RelaseDate
     );
 
-    return Results.NoContent();
-});
 
-//delete 
+            return Results.CreatedAtRoute(EndpointName, new { id = gameDetails.Id }, gameDetails);
+        });
 
-group.MapDelete("/{id}",(int id) =>
-{
-    games.RemoveAll(game=>game.Id==id);
+        //put route
 
-    return Results.NoContent();
-});
+        group.MapPut("/{id}", async (int id, UpdateGameDto updateGame, GameStoreContext dbContext) =>
+        {
+            var game = await dbContext.Games.FindAsync(id);
+
+            if (game is null)
+            {
+                return Results.NotFound();
+            }
+
+            game.Name = updateGame.Name;
+            game.GenreId = updateGame.GenreId;
+            game.Price = updateGame.Price;
+            game.RelaseDate = updateGame.ReleaseDate;
+
+            await dbContext.SaveChangesAsync();
+
+            return Results.NoContent();
+        });
+
+        //delete
+
+        group.MapDelete("/{id}", async (int id, GameStoreContext dbContext) =>
+        {
+            await dbContext.Games.Where(g => g.Id == id).ExecuteDeleteAsync();
+
+            return Results.NoContent();
+        });
     }
 
 }

@@ -1,4 +1,4 @@
-GET http://localhost:5215/games/1
+GET http://localhost:5215/games/
 
 ###
 POST http://localhost:5215/games/
@@ -12,7 +12,7 @@ Content-Type: application/json
 }
 
 ###
-PUT http://localhost:5215/games/18
+PUT http://localhost:5215/games/1
 Content-Type: application/json
 
 {

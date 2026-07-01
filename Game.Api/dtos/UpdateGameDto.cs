@@ -2,8 +2,8 @@ namespace Game.Api.Dtos;
 
 public record class UpdateGameDto
 (
-    String Name,
-    string Genre,
+    string Name,
+    int GenreId,
     decimal Price,
     DateOnly ReleaseDate
 );
